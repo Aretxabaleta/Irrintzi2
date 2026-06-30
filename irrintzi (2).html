@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irrintzi — Gestión Gastronómica</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Irrintzi">
+  <meta name="theme-color" content="#c8860a">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#120800;--surface:#1e1005;--surface2:#2a1808;--surface3:#3a2210;
+  --gold:#c8860a;--gold-light:#e8a020;--gold-dim:#7a5006;
+  --cream:#f5efe6;--cream-dim:#a89880;--green:#4a7c3f;--red:#8b2020;
+  --radius:10px;--shadow:0 4px 24px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cream);font-family:'Inter',sans-serif;min-height:100vh;font-size:16px}
+.header{background:var(--surface);border-bottom:2px solid var(--gold-dim);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.logo span{color:var(--cream-dim);font-size:.65rem;display:block;letter-spacing:.15em;font-family:'Inter',sans-serif;font-weight:400;margin-top:-2px}
+.header-user{font-size:.8rem;color:var(--cream-dim);text-align:right}
+.header-user strong{display:block;color:var(--cream);font-size:.9rem}
+.btn-logout{background:none;border:1px solid var(--gold-dim);color:var(--cream-dim);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.75rem;margin-left:10px}
+.btn-logout:hover{border-color:var(--gold);color:var(--gold)}
+.screen{display:none}.screen.active{display:block}
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#2a1808 0%,var(--bg) 70%)}
+.login-logo{font-family:'Playfair Display',serif;font-size:3.2rem;font-weight:900;color:var(--gold);letter-spacing:.06em;text-align:center;text-transform:uppercase;line-height:1}
+.login-sub{color:var(--cream-dim);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;text-align:center;margin-top:6px;margin-bottom:36px}
+.pin-card{background:var(--surface);border:1px solid var(--gold-dim);border-radius:16px;padding:28px;width:100%;max-width:340px;box-shadow:var(--shadow)}
+.pin-label{font-size:.8rem;color:var(--cream-dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;text-align:center}
+.pin-display{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.pin-dot{width:48px;height:48px;border:2px solid var(--gold-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--gold);font-family:'Playfair Display',serif;transition:border-color .2s}
+.pin-dot.filled{border-color:var(--gold);background:var(--surface2)}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.numpad-btn{background:var(--surface2);border:1px solid var(--surface3);color:var(--cream);font-size:1.3rem;font-family:'Playfair Display',serif;padding:14px;border-radius:10px;cursor:pointer;transition:background .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.numpad-btn:hover,.numpad-btn:active{background:var(--surface3);border-color:var(--gold-dim)}
+.numpad-btn.del{font-size:1rem;font-family:'Inter',sans-serif;color:var(--cream-dim)}
+.numpad-btn.ok{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+.numpad-btn.ok:hover{background:var(--gold-light)}
+.pin-error{color:#e05050;font-size:.8rem;text-align:center;margin-top:12px;min-height:18px}
+/* TABS */
+.main-wrap{max-width:900px;margin:0 auto;padding:0 16px 80px}
+.tab-bar{display:flex;gap:4px;padding:14px 16px 0;border-bottom:2px solid var(--surface3);overflow-x:auto;position:sticky;top:57px;background:var(--bg);z-index:90}
+.tab-btn{background:none;border:none;color:var(--cream-dim);font-size:.8rem;font-family:'Inter',sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.1em;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:color .2s}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-btn:hover{color:var(--cream)}
+.tab-panel{display:none;padding-top:20px}.tab-panel.active{display:block}
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--surface3);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.card-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--surface3);text-transform:uppercase;letter-spacing:.06em}
+.section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold-dim);font-weight:600;margin:18px 0 8px}
+/* PRODUCTS */
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:600px){.product-grid{grid-template-columns:repeat(3,1fr)}}
+.product-item{background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.product-name{font-size:.78rem;color:var(--cream);line-height:1.2;min-height:2em}
+.product-price{font-size:.72rem;color:var(--gold);font-weight:500}
+.qty-control{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty-btn{width:28px;height:28px;background:var(--surface3);border:1px solid var(--gold-dim);color:var(--gold);border-radius:6px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.qty-btn:hover{background:var(--gold-dim)}
+.qty-val{flex:1;text-align:center;font-size:.9rem;font-weight:600;color:var(--cream)}
+/* PEDIDO */
+.pedido-lines{font-size:.82rem}
+.pedido-line{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--surface3)}
+.pedido-line:last-child{border:none}
+.pedido-total{display:flex;justify-content:space-between;font-size:1rem;font-weight:700;color:var(--gold);margin-top:10px;padding-top:10px;border-top:2px solid var(--gold-dim)}
+/* FORMS */
+.form-row{margin-bottom:12px}
+.form-label{font-size:.75rem;color:var(--cream-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;display:block}
+.form-input,.form-select{width:100%;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;color:var(--cream);padding:10px 12px;font-family:'Inter',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.form-input:focus,.form-select:focus{border-color:var(--gold-dim)}
+.form-select option{background:var(--surface2)}
+.radio-group{display:flex;gap:10px;flex-wrap:wrap}
+.radio-opt{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.85rem;transition:border-color .2s}
+.radio-opt input{accent-color:var(--gold)}
+/* BUTTONS */
+.btn{padding:12px 20px;border-radius:8px;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.btn-gold{background:var(--gold);color:var(--bg)}.btn-gold:hover{background:var(--gold-light)}
+.btn-outline{background:none;border:1px solid var(--gold-dim);color:var(--cream)}.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-danger{background:var(--red);color:var(--cream)}
+.btn-sm{padding:7px 14px;font-size:.75rem}
+.btn-block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* STATS */
+.big-num{font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold)}
+.stat-box{background:var(--surface2);border-radius:8px;padding:14px;text-align:center}
+.stat-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cream-dim);margin-bottom:4px}
+.grid-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+/* TABLE */
+.hist-table{width:100%;font-size:.8rem;border-collapse:collapse}
+.hist-table th{background:var(--surface2);color:var(--cream-dim);text-transform:uppercase;font-size:.65rem;letter-spacing:.1em;padding:8px;text-align:left}
+.hist-table td{padding:8px;border-bottom:1px solid var(--surface3);vertical-align:top}
+.hist-table tr:last-child td{border:none}
+/* SEMANA BADGE */
+.semana-activa{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--gold-dim);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.semana-activa .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex-shrink:0}
+.semana-activa .info{font-size:.82rem}
+.semana-activa .info strong{color:var(--gold)}
+/* ALERT */
+.alert{background:var(--surface2);border-left:3px solid var(--gold);padding:12px 14px;border-radius:0 8px 8px 0;font-size:.82rem;color:var(--cream-dim);margin-bottom:14px}
+.alert.ok{border-color:var(--green);color:var(--cream)}
+.alert.err{border-color:var(--red)}
+/* PRECIO EDITOR */
+.price-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--surface3)}
+.price-item:last-child{border:none}
+.price-name{flex:1;font-size:.82rem}
+.price-input{width:80px;background:var(--surface2);border:1px solid var(--surface3);border-radius:6px;color:var(--cream);padding:6px 8px;font-size:.85rem;text-align:right;outline:none}
+.price-input:focus{border-color:var(--gold-dim)}
+.price-unit{font-size:.7rem;color:var(--cream-dim);width:40px}
+/* SEMANERO PLANNER */
+.planner-week{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--surface3);font-size:.82rem}
+.planner-week:last-child{border:none}
+.planner-num{width:28px;text-align:center;color:var(--cream-dim);font-size:.75rem}
+.planner-dates{flex:1;color:var(--cream-dim);font-size:.75rem}
+.planner-socio{flex:2;color:var(--cream);font-weight:500}
+.planner-week.activa .planner-socio{color:var(--gold)}
+.planner-week.activa .planner-num{background:var(--gold);color:var(--bg);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--gold-dim);color:var(--cream);padding:12px 22px;border-radius:30px;font-size:.85rem;z-index:999;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--gold-dim);border-radius:14px;padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow)}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);margin-bottom:16px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Confirmar</div>
+    <div id="modalBody" style="font-size:.85rem;color:var(--cream-dim);margin-bottom:18px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-gold btn-sm" id="modalConfirmBtn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="screenLogin" class="screen active">
+  <div class="login-wrap">
+    <div class="login-logo">Irrintzi</div>
+    <div class="login-sub">Asociación Recreativa Cultural · Gasteiz</div>
+    <div class="pin-card">
+      <div class="pin-label">Introduce tu nº de socio / PIN</div>
+      <div class="pin-display">
+        <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+      </div>
+      <div class="numpad">
+        <button class="numpad-btn" onclick="pinKey('1')">1</button>
+        <button class="numpad-btn" onclick="pinKey('2')">2</button>
+        <button class="numpad-btn" onclick="pinKey('3')">3</button>
+        <button class="numpad-btn" onclick="pinKey('4')">4</button>
+        <button class="numpad-btn" onclick="pinKey('5')">5</button>
+        <button class="numpad-btn" onclick="pinKey('6')">6</button>
+        <button class="numpad-btn" onclick="pinKey('7')">7</button>
+        <button class="numpad-btn" onclick="pinKey('8')">8</button>
+        <button class="numpad-btn" onclick="pinKey('9')">9</button>
+        <button class="numpad-btn del" onclick="pinDel()">⌫</button>
+        <button class="numpad-btn" onclick="pinKey('0')">0</button>
+        <button class="numpad-btn ok" onclick="pinOk()">OK</button>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="screenMain" class="screen">
+  <div class="header">
+    <div class="logo">Irrintzi <span>Asociación Recreativa Cultural</span></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="header-user"><strong id="headerName">—</strong><span id="headerRole">Socio</span></div>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+  <div style="max-width:900px;margin:0 auto;">
+    <div class="tab-bar" id="tabBar"></div>
+    <div class="main-wrap">
+      <div class="tab-panel" id="panelConsumo"></div>
+      <div class="tab-panel" id="panelHistorial"></div>
+      <div class="tab-panel" id="panelSemana"></div>
+      <div class="tab-panel" id="panelStock"></div>
+      <div class="tab-panel" id="panelResumen"></div>
+      <div class="tab-panel" id="panelAdmin"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONSTANTES
+// ══════════════════════════════════════════════════════
+const COCINA_PRECIO = 2.00;
+
+const PRODUCTOS_INIT = {
+  comestibles:[
+    {id:'c01',nombre:'Aceitunas con hueso (bolsa)',precio:1.10},
+    {id:'c02',nombre:'Aceitunas rellenas',precio:2.10},
+    {id:'c03',nombre:'Anchoas',precio:6.00},
+    {id:'c04',nombre:'Bonito en aceite',precio:6.10},
+    {id:'c05',nombre:'Espárragos',precio:4.70},
+    {id:'c06',nombre:'Guindillas en escabeche',precio:7.50},
+    {id:'c07',nombre:'Guindillas en lata',precio:2.60},
+    {id:'c08',nombre:'Pimientos del piquillo',precio:5.00},
+    {id:'c09',nombre:'Tomate frito',precio:1.70},
+    {id:'c10',nombre:'Tomate triturado natural',precio:1.80},
+    {id:'c11',nombre:'Litro aceite de oliva',precio:7.40},
+    {id:'c12',nombre:'Litro aceite de semillas',precio:2.50},
+    {id:'c13',nombre:'Leche',precio:1.60},
+    {id:'c14',nombre:'Vinagre',precio:1.70},
+  ],
+  postres:[
+    {id:'p01',nombre:'Sorbete limón Eroski',precio:2.80},
+    {id:'p02',nombre:'Magnum Mini',precio:1.20},
+  ],
+  tabaco:[
+    {id:'t01',nombre:'Farias',precio:2.20},
+    {id:'t02',nombre:'Puros pequeños',precio:0.90},
+  ],
+  varios:[
+    {id:'v01',nombre:'Tupperware',precio:0.50},
+  ],
+  manteleria:[
+    {id:'m01',nombre:'Mantel tela grande',precio:1.90},
+    {id:'m02',nombre:'Mantel tela pequeño',precio:1.20},
+    {id:'m03',nombre:'Servilleta tela',precio:0.50},
+  ],
+  bebidas:[
+    {id:'b01',nombre:'Vino tinto joven (botella)',precio:5.10},
+    {id:'b02',nombre:'Vino blanco (botella)',precio:5.30},
+    {id:'b03',nombre:'Vino tinto Amaren (botella)',precio:13.40},
+    {id:'b04',nombre:'Vino tinto crianza (botella)',precio:10.60},
+    {id:'b05',nombre:'Vino rosado de aguja (botella)',precio:4.20},
+    {id:'b06',nombre:'Cava (botella)',precio:7.10},
+    {id:'b07',nombre:'Sidra (botella)',precio:3.70},
+    {id:'b08',nombre:'Txakoli (botella)',precio:5.90},
+    {id:'b09',nombre:'Blanco Fino (botella)',precio:12.70},
+    {id:'b09c',nombre:'Blanco Fino (copa)',precio:2.20},
+    {id:'b10',nombre:'Agua pequeña',precio:0.70},
+    {id:'b11',nombre:'Agua grande',precio:1.00},
+    {id:'b12',nombre:'Gaseosa 50cl',precio:0.70},
+    {id:'b13',nombre:'Coca-Cola',precio:0.90},
+    {id:'b14',nombre:'Kas',precio:0.60},
+    {id:'b15',nombre:'Tónica',precio:0.90},
+    {id:'b16',nombre:'Bitter Kas',precio:1.00},
+    {id:'b17',nombre:'Bitter Cinzano',precio:1.90},
+    {id:'b18',nombre:'Cerveza Keler 18',precio:0.60},
+    {id:'b19',nombre:'Cerveza Estrella Galicia',precio:0.60},
+    {id:'b20',nombre:'Cerveza Estrella 00 Tost.',precio:0.70},
+    {id:'b21',nombre:'Vermut (botella 1L)',precio:10.60},
+    {id:'b21c',nombre:'Vermut (copa)',precio:1.40},
+    {id:'b22',nombre:'Cafés / infusiones',precio:0.80},
+    {id:'b23',nombre:'Patxarán Basarana (1L)',precio:12.80},
+    {id:'b23c',nombre:'Txupito Basarana',precio:0.80},
+    {id:'b25',nombre:'Patxarán Baines (1L)',precio:19.30},
+    {id:'b25c',nombre:'Txupito Baines',precio:1.60},
+    {id:'b26',nombre:'Txupito Baines (copa)',precio:2.50},
+    {id:'b27',nombre:'Ginebra Beefeater (botella)',precio:14.90},
+    {id:'b27c',nombre:'Ginebra Beefeater (copa)',precio:2.50},
+    {id:'b28',nombre:'Ginebra MG (botella)',precio:13.80},
+    {id:'b28c',nombre:'Ginebra MG (copa)',precio:2.30},
+    {id:'b29',nombre:'Ginebra Seagrams (botella)',precio:17.60},
+    {id:'b29c',nombre:'Ginebra Seagrams (copa)',precio:3.00},
+    {id:'b30',nombre:'Vodka Absolut (botella)',precio:16.00},
+    {id:'b30c',nombre:'Vodka Absolut (copa)',precio:2.70},
+    {id:'b31',nombre:'Whisky J&B (botella)',precio:13.30},
+    {id:'b31c',nombre:'Txupito J&B',precio:2.30},
+    {id:'b32',nombre:'Whisky Cardhu (botella)',precio:35.00},
+    {id:'b32c',nombre:'Txupito Cardhu',precio:5.90},
+    {id:'b33',nombre:'Brandy Magno (botella)',precio:14.20},
+    {id:'b33c',nombre:'Brandy Magno (copa)',precio:2.40},
+    {id:'b34',nombre:'Brandy Carlos I (botella)',precio:28.40},
+    {id:'b34c',nombre:'Txupito Carlos I',precio:4.80},
+    {id:'b35',nombre:'Licor de manzana (botella)',precio:7.70},
+    {id:'b35c',nombre:'Licor manzana (copa)',precio:0.70},
+    {id:'b36',nombre:'Licor de melocotón (botella)',precio:7.70},
+    {id:'b36c',nombre:'Licor melocotón (copa)',precio:0.70},
+    {id:'b37',nombre:'Orujo de hierbas (botella)',precio:8.70},
+    {id:'b37c',nombre:'Orujo hierbas (copa)',precio:0.80},
+    {id:'b38',nombre:'Orujo blanco (botella)',precio:16.30},
+    {id:'b38c',nombre:'Orujo blanco (copa)',precio:1.40},
+    {id:'b39',nombre:'Ron Havana 7 (botella)',precio:28.60},
+    {id:'b39c',nombre:'Txupito Havana 7',precio:4.80},
+    {id:'b40',nombre:'Ron Cacique (botella)',precio:16.10},
+    {id:'b40c',nombre:'Txupito Ron Cacique',precio:2.70},
+    {id:'b41',nombre:'Ron Brugal (botella)',precio:15.20},
+    {id:'b41c',nombre:'Txupito Ron Brugal',precio:2.60},
+    {id:'b42',nombre:'Baileys (botella)',precio:15.30},
+    {id:'b42c',nombre:'Baileys (copa)',precio:2.60},
+    {id:'b43',nombre:'Anís El Mono (botella)',precio:10.50},
+    {id:'b43c',nombre:'Anís El Mono (copa)',precio:1.80},
+  ]
+};
+
+const STOCK_MIN={c01:12,c02:6,c03:12,c04:6,c05:6,c06:6,c07:12,c08:6,c09:6,c10:6,c11:6,c12:2,c13:4,c14:2,p01:2,p02:8,t01:10,t02:10,b01:24,b02:24,b03:12,b04:24,b05:6,b06:12,b07:12,b08:12,b09:2,b10:12,b11:6,b12:8,b13:24,b14:24,b15:24,b16:6,b17:6,b18:40,b19:40,b20:12,b21:2,b23:2,b25:2,b27:2,b28:2,b29:2,b30:1,b31:2,b32:1,b33:2,b34:1,b35:1,b36:1,b37:1,b38:1,b39:2,b40:2,b41:2,b42:1,b43:1};
+
+const SOCIOS_INIT = [
+  {id:'001',nombre:'Aitor Elorza Mendibil',pin:'0001'},
+  {id:'002',nombre:'Miren Etxebarria Urrutia',pin:'0002'},
+  {id:'003',nombre:'Jon Garitaonandia Azkue',pin:'0003'},
+  {id:'004',nombre:'Leire Ugarte Beristain',pin:'0004'},
+  {id:'005',nombre:'Iñaki Arregui Zabala',pin:'0005'},
+  {id:'006',nombre:'Amaia Zubikarai Irizar',pin:'0006'},
+  {id:'007',nombre:'Joseba Lazkano Galdos',pin:'0007'},
+  {id:'008',nombre:'Ane Markiegi Txurruka',pin:'0008'},
+  {id:'009',nombre:'Mikel Ormaetxea Bikandi',pin:'0009'},
+  {id:'010',nombre:'Nerea Aramendi Goikoetxea',pin:'0010'},
+  {id:'011',nombre:'Gorka Agirrezabala Lasa',pin:'0011'},
+  {id:'012',nombre:'Izaskun Zelaia Aranburu',pin:'0012'},
+  {id:'013',nombre:'Unai Txapartegi Murua',pin:'0013'},
+  {id:'014',nombre:'Itziar Aldekoa Barrutia',pin:'0014'},
+  {id:'015',nombre:'Xabier Intxausti Artola',pin:'0015'},
+  {id:'016',nombre:'Oihana Leibar Mujika',pin:'0016'},
+  {id:'017',nombre:'Andoni Olaskoaga Zulueta',pin:'0017'},
+  {id:'018',nombre:'Maite Arrizabalaga Iturbe',pin:'0018'},
+  {id:'019',nombre:'Eneko Irigoien Azpiri',pin:'0019'},
+  {id:'020',nombre:'Garazi Uriarte Mendiola',pin:'0020'},
+  {id:'021',nombre:'Iker Zubizarreta Elgezabal',pin:'0021'},
+  {id:'022',nombre:'Ainara Kortabarria Egaña',pin:'0022'},
+  {id:'023',nombre:'Julen Etxaniz Harregui',pin:'0023'},
+  {id:'024',nombre:'Nekane Aldai Garro',pin:'0024'},
+  {id:'025',nombre:'Asier Barandiaran Saenz',pin:'0025'},
+  {id:'026',nombre:'Saioa Urbieta Otaegi',pin:'0026'},
+  {id:'027',nombre:'Danel Txoperena Rekalde',pin:'0027'},
+  {id:'028',nombre:'Naroa Eskisabel Errazkin',pin:'0028'},
+  {id:'029',nombre:'Beñat Aberasturi Arriola',pin:'0029'},
+  {id:'030',nombre:'Uxue Unanue Irazola',pin:'0030'},
+  {id:'031',nombre:'Kerman Artetxe Sagarna',pin:'0031'},
+  {id:'032',nombre:'Olatz Aizpurua Zulaika',pin:'0032'},
+  {id:'033',nombre:'Patxi Dorronsoro Eizagirre',pin:'0033'},
+  {id:'034',nombre:'Alazne Ibarguren Lizarralde',pin:'0034'},
+  {id:'035',nombre:'Ander Urruzola Inchausti',pin:'0035'},
+  {id:'036',nombre:'Maitane Aranburu Etxeberria',pin:'0036'},
+  {id:'037',nombre:'Gaizka Larrañaga Aizpiri',pin:'0037'},
+  {id:'038',nombre:'Ane Gabilondo Ugaldebere',pin:'0038'},
+  {id:'039',nombre:'Oier Argiñarena Lasarte',pin:'0039'},
+  {id:'040',nombre:'Eider Goikolea Mentxaka',pin:'0040'},
+  {id:'041',nombre:'Ibai Mintegia Solabarrieta',pin:'0041'},
+  {id:'042',nombre:'Leire Aboitiz Ispizua',pin:'0042'},
+  {id:'043',nombre:'Haritz Galardi Bilbao',pin:'0043'},
+  {id:'044',nombre:'Mirari Urkiola Basabe',pin:'0044'},
+  {id:'045',nombre:'Urko Etxegarai Intxaurraga',pin:'0045'},
+  {id:'046',nombre:'Idoia Oregi Elortza',pin:'0046'},
+  {id:'047',nombre:'Aritz Mendiguren Uriondo',pin:'0047'},
+  {id:'048',nombre:'Nora Telletxea Apraiz',pin:'0048'},
+  {id:'049',nombre:'Kepa Arregi Iraeta',pin:'0049'},
+  {id:'050',nombre:'Amale Txurruka Olaizola',pin:'0050'},
+  {id:'051',nombre:'Lander Artolazabal Goena',pin:'0051'},
+  {id:'052',nombre:'Haizea Karrika Azpiazu',pin:'0052'},
+  {id:'053',nombre:'Enaitz Zelaeta Mendizabal',pin:'0053'},
+  {id:'054',nombre:'Alaitz Balentziaga Zubia',pin:'0054'},
+  {id:'055',nombre:'Zigor Andueza Elexpe',pin:'0055'},
+  {id:'056',nombre:'Eunate Gisasola Aldabe',pin:'0056'},
+  {id:'057',nombre:'Arkaitz Larrabide Urrestarazu',pin:'0057'},
+];
+
+// ══════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════
+function loadState(){
+  try{const s=localStorage.getItem('irrintzi_v2');if(s)return JSON.parse(s);}catch(e){}
+  return {
+    productos:JSON.parse(JSON.stringify(PRODUCTOS_INIT)),
+    socios:JSON.parse(JSON.stringify(SOCIOS_INIT)),
+    semanas:[],
+    consumos:[],
+    adminPin:'9999',
+    planAnual:null, // { anio, primerSocioIdx, semanas:[{num,del,al,socioId}] }
+  };
+}
+function saveState(){localStorage.setItem('irrintzi_v2',JSON.stringify(state));}
+let state=loadState();
+let session={rol:null,socio:null};
+let carritoQty={};
+let qtyExtras={cocina:0};
+
+// ══════════════════════════════════════════════════════
+//  PLAN ANUAL DE SEMANEROS
+// ══════════════════════════════════════════════════════
+function generarPlanAnual(anio, primerSocioIdx, fechaInicioStr){
+  // fechaInicioStr: "YYYY-MM-DD" del lunes de la primera semana
+  const socios = state.socios;
+  const n = socios.length; // 57
+  const plan = [];
+  let fecha = new Date(fechaInicioStr + 'T00:00:00');
+  let socioIdx = primerSocioIdx;
+  let numSemana = 1;
+
+  while(fecha.getFullYear() <= anio){
+    const del = new Date(fecha);
+    const al = new Date(fecha);
+    al.setDate(al.getDate() + 6);
+    if(del.getFullYear() > anio) break;
+
+    plan.push({
+      num: numSemana,
+      del: fmtDate2(del),
+      al: fmtDate2(al),
+      socioId: socios[socioIdx % n].id,
+      abierta: false,
+      cerrada: false,
+    });
+
+    fecha.setDate(fecha.getDate() + 7);
+    socioIdx++;
+    numSemana++;
+  }
+
+  return { anio, primerSocioIdx, fechaInicioStr, semanas: plan };
+}
+
+function fmtDate2(d){
+  return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+function semanaActualPlan(){
+  if(!state.planAnual) return null;
+  return state.planAnual.semanas.find(s=>s.abierta && !s.cerrada) || null;
+}
+
+// ══════════════════════════════════════════════════════
+//  PIN / LOGIN
+// ══════════════════════════════════════════════════════
+let pinBuffer='';
+function pinKey(k){if(pinBuffer.length>=4)return;pinBuffer+=k;updatePinDisplay();}
+function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updatePinDisplay();document.getElementById('pinError').textContent='';}
+function updatePinDisplay(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    if(i<pinBuffer.length){d.textContent='●';d.classList.add('filled');}
+    else{d.textContent='';d.classList.remove('filled');}
+  }
+}
+function pinOk(){
+  const pin=pinBuffer;pinBuffer='';updatePinDisplay();
+  if(pin===state.adminPin){startSession('admin',null);return;}
+  const socio=state.socios.find(s=>s.pin===pin);
+  if(!socio){document.getElementById('pinError').textContent='PIN incorrecto. Inténtalo de nuevo.';return;}
+  const sa=semanaActualPlan();
+  const esSemanero=sa && sa.socioId===socio.id;
+  startSession(esSemanero?'semanero':'socio',socio);
+}
+function startSession(rol,socio){
+  session={rol,socio};carritoQty={};qtyExtras={cocina:0};
+  document.getElementById('screenLogin').classList.remove('active');
+  document.getElementById('screenMain').classList.add('active');
+  const nombre=rol==='admin'?'Administrador':socio.nombre;
+  const rolLabel=rol==='admin'?'Admin · PIN 9999':rol==='semanero'?'Semanero/a de la semana':`Socio nº ${socio.id}`;
+  document.getElementById('headerName').textContent=nombre;
+  document.getElementById('headerRole').textContent=rolLabel;
+  buildTabs();showTab(rol==='admin'?'Admin':'Consumo');
+}
+function logout(){
+  session={rol:null,socio:null};
+  document.getElementById('screenMain').classList.remove('active');
+  document.getElementById('screenLogin').classList.add('active');
+  document.getElementById('pinError').textContent='';
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
+const TAB_MAP={
+  'Consumo':'panelConsumo','Mi historial':'panelHistorial',
+  'Semana':'panelSemana','Stock':'panelStock',
+  'Resumen económico':'panelResumen','Admin':'panelAdmin'
+};
+function buildTabs(){
+  const tabs=session.rol==='admin'?['Admin','Semana','Stock','Resumen económico']:
+             session.rol==='semanero'?['Consumo','Mi historial','Semana','Stock','Resumen económico']:
+             ['Consumo','Mi historial'];
+  const bar=document.getElementById('tabBar');bar.innerHTML='';
+  tabs.forEach(t=>{
+    const b=document.createElement('button');b.className='tab-btn';b.textContent=t;
+    b.onclick=()=>showTab(t);bar.appendChild(b);
+  });
+}
+function showTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.textContent===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById(TAB_MAP[name]);
+  if(p){p.classList.add('active');renderPanel(name);}
+}
+function renderPanel(n){
+  if(n==='Consumo')renderConsumo();
+  if(n==='Mi historial')renderHistorial();
+  if(n==='Semana')renderSemana();
+  if(n==='Stock')renderStock();
+  if(n==='Resumen económico')renderResumenEcon();
+  if(n==='Admin')renderAdmin();
+}
+
+// ══════════════════════════════════════════════════════
+//  CONSUMO
+// ══════════════════════════════════════════════════════
+function renderConsumo(){
+  const sa=semanaActualPlan();
+  let html='';
+  if(!sa){
+    html='<div class="alert err">⚠️ No hay ninguna semana activa. El administrador debe abrir una semana primero.</div>';
+  } else {
+    html=`<div class="semana-activa"><div class="dot"></div><div class="info">
+      Semana <strong>nº ${sa.num}</strong> · Del <strong>${sa.del}</strong> al <strong>${sa.al}</strong>
+      · Semanero: <strong>${nombreSocio(sa.socioId)}</strong></div></div>`;
+  }
+
+  let gridHtml='';
+  ['comestibles','postres','tabaco','varios','manteleria','bebidas'].forEach(cat=>{
+    gridHtml+=`<div class="section-label">${cap(cat)}</div><div class="product-grid" id="grid${cap(cat)}">`;
+    state.productos[cat].forEach(p=>{
+      const qty=carritoQty[p.id]||0;
+      gridHtml+=`<div class="product-item">
+        <div class="product-name">${p.nombre}</div>
+        <div class="product-price">${p.precio.toFixed(2)} €</div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty('${p.id}',-1)">−</button>
+          <div class="qty-val" id="qty_${p.id}">${qty}</div>
+          <button class="qty-btn" onclick="changeQty('${p.id}',1)">+</button>
+        </div></div>`;
+    });
+    gridHtml+='</div>';
+  });
+
+  document.getElementById('panelConsumo').innerHTML=`${html}
+  <div class="card">
+    <div class="card-title">🛒 Registrar Consumo</div>
+    ${gridHtml}
+    <div class="section-label">Servicios de cocina (2 € / persona)</div>
+    <div class="card" style="margin-bottom:0;padding:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:.85rem;">Personas con servicio de cocina</span>
+        <div class="qty-control" style="width:auto;">
+          <button class="qty-btn" onclick="changeQtyExtra('cocina',-1)">−</button>
+          <div class="qty-val" id="qtycocina" style="width:32px;">${qtyExtras.cocina}</div>
+          <button class="qty-btn" onclick="changeQtyExtra('cocina',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Propina</div>
+    <input type="number" class="form-input" id="inputPropina" placeholder="0.00 €" min="0" step="0.10">
+    <div class="section-label">Forma de pago</div>
+    <div class="radio-group">
+      <label class="radio-opt"><input type="radio" name="pago" value="efectivo" checked> Efectivo</label>
+      <label class="radio-opt"><input type="radio" name="pago" value="transferencia"> Transferencia</label>
+    </div>
+    <div class="section-label">Observaciones</div>
+    <input type="text" class="form-input" id="inputObs" placeholder="Opcional">
+  </div>
+  <div class="card" id="cardResumen" style="display:none;">
+    <div class="card-title">Resumen del pedido</div>
+    <div class="pedido-lines" id="pedidoLines"></div>
+    <div class="pedido-total"><span>TOTAL</span><span id="pedidoTotal">0.00 €</span></div>
+    <button class="btn btn-gold btn-block" style="margin-top:14px;" onclick="confirmarConsumo()">✓ Confirmar Consumo</button>
+  </div>
+  <button class="btn btn-outline btn-block" id="btnVerResumen" onclick="verResumen()" style="margin-top:10px;display:none;">Ver resumen y confirmar</button>`;
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function changeQty(id,delta){
+  carritoQty[id]=Math.max(0,(carritoQty[id]||0)+delta);
+  const el=document.getElementById('qty_'+id);if(el)el.textContent=carritoQty[id];
+  updateResumenVisibility();
+}
+function changeQtyExtra(key,delta){
+  qtyExtras[key]=Math.max(0,(qtyExtras[key]||0)+delta);
+  const el=document.getElementById('qty'+key);if(el)el.textContent=qtyExtras[key];
+  updateResumenVisibility();
+}
+function updateResumenVisibility(){
+  const hay=Object.values(carritoQty).some(v=>v>0)||qtyExtras.cocina>0;
+  const btn=document.getElementById('btnVerResumen');
+  if(btn)btn.style.display=hay?'block':'none';
+  const card=document.getElementById('cardResumen');
+  if(card)card.style.display='none';
+}
+function verResumen(){
+  const lineas=[];let total=0;
+  Object.values(state.productos).flat().forEach(p=>{
+    const qty=carritoQty[p.id]||0;
+    if(qty>0){const sub=qty*p.precio;lineas.push({nombre:p.nombre,qty,sub});total+=sub;}
+  });
+  if(qtyExtras.cocina>0){const sub=qtyExtras.cocina*COCINA_PRECIO;lineas.push({nombre:'Servicios de cocina',qty:qtyExtras.cocina,sub});total+=sub;}
+  const propina=parseFloat(document.getElementById('inputPropina')?.value)||0;
+  if(propina>0)lineas.push({nombre:'Propina',qty:1,sub:propina});
+  document.getElementById('pedidoLines').innerHTML=lineas.map(l=>`<div class="pedido-line"><span>${l.nombre} × ${l.qty}</span><span>${l.sub.toFixed(2)} €</span></div>`).join('');
+  document.getElementById('pedidoTotal').textContent=(total+propina).toFixed(2)+' €';
+  document.getElementById('cardResumen').style.display='block';
+  document.getElementById('cardResumen').scrollIntoView({behavior:'smooth'});
+}
+function confirmarConsumo(){
+  const sa=semanaActualPlan();
+  if(!sa){showToast('No hay semana activa');return;}
+  const items=[];
+  Object.values(state.productos).flat().forEach(p=>{
+    const qty=carritoQty[p.id]||0;
+    if(qty>0)items.push({id:p.id,nombre:p.nombre,precio:p.precio,qty});
+  });
+  const propina=parseFloat(document.getElementById('inputPropina')?.value)||0;
+  const pago=document.querySelector('input[name="pago"]:checked')?.value||'efectivo';
+  const obs=document.getElementById('inputObs')?.value||'';
+  state.consumos.push({
+    id:Date.now(),socio_id:session.socio?.id||'admin',
+    planSemanaNum:sa.num,fecha:new Date().toLocaleDateString('es-ES'),
+    items,cocina:qtyExtras.cocina,propina,pago,obs
+  });
+  saveState();
+  carritoQty={};qtyExtras={cocina:0};
+  showToast('✓ Consumo registrado');
+  renderConsumo();
+}
+
+// ══════════════════════════════════════════════════════
+//  HISTORIAL
+// ══════════════════════════════════════════════════════
+function renderHistorial(){
+  const socioId=session.socio?.id;
+  const mis=state.consumos.filter(c=>c.socio_id===socioId).reverse();
+  const el=document.getElementById('panelHistorial');
+  if(!mis.length){el.innerHTML='<div class="alert">No tienes consumos registrados aún.</div>';return;}
+  const rows=mis.map(c=>{
+    const total=calcTotal(c);
+    return `<tr>
+      <td>${c.fecha}</td>
+      <td>Sem. ${c.planSemanaNum||'—'}</td>
+      <td style="font-size:.7rem;color:var(--cream-dim);">${(c.items||[]).map(i=>i.nombre+' ×'+i.qty).join(', ')}</td>
+      <td style="text-align:right;color:var(--gold);font-weight:600;">${total.toFixed(2)} €</td>
+      <td><span style="font-size:.7rem;color:var(--cream-dim);">${c.pago}</span></td>
+    </tr>`;
+  }).join('');
+  const totalGasto=mis.reduce((a,c)=>a+calcTotal(c),0);
+  el.innerHTML=`<div class="card">
+    <div class="card-title">📋 Mis consumos</div>
+    <div class="grid-stats">
+      <div class="stat-box"><div class="stat-label">Visitas</div><div class="big-num">${mis.length}</div></div>
+      <div class="stat-box"><div class="stat-label">Total gastado</div><div class="big-num">${totalGasto.toFixed(0)}€</div></div>
+    </div>
+    <table class="hist-table"><thead><tr><th>Fecha</th><th>Semana</th><th>Productos</th><th>Total</th><th>Pago</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+  </div>`;
+}
+function calcTotal(c){
+  return (c.items||[]).reduce((s,i)=>s+i.precio*i.qty,0)+(c.cocina||0)*COCINA_PRECIO+(c.propina||0);
+}
+
+// ══════════════════════════════════════════════════════
+//  SEMANA (planificación anual)
+// ══════════════════════════════════════════════════════
+function renderSemana(){
+  const el=document.getElementById('panelSemana');
+  const plan=state.planAnual;
+  let html='';
+
+  if(!plan){
+    // Sin plan → formulario de generación
+    const anio=new Date().getFullYear();
+    html=`<div class="card">
+      <div class="card-title">📅 Planificación anual de semaneros</div>
+      <div class="alert">No hay ningún plan anual generado. Configura el plan del año para que los semaneros se asignen automáticamente.</div>
+      <div class="form-row"><label class="form-label">Año</label>
+        <input type="number" class="form-input" id="planAnio" value="${anio}" min="2024" max="2040"></div>
+      <div class="form-row"><label class="form-label">Fecha del primer lunes de la temporada</label>
+        <input type="date" class="form-input" id="planFechaInicio"></div>
+      <div class="form-row"><label class="form-label">Socio que hace la primera semana</label>
+        <select class="form-select" id="planPrimerSocio">
+          ${state.socios.map((s,i)=>`<option value="${i}">${s.id} · ${s.nombre}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="generarPlan()">Generar plan anual</button>
+    </div>`;
+  } else {
+    // Plan existente
+    const sa=plan.semanas.find(s=>s.abierta&&!s.cerrada);
+    const hoy=new Date();
+
+    html=`<div class="card">
+      <div class="card-title">📅 Plan anual ${plan.anio} — ${plan.semanas.length} semanas</div>`;
+
+    if(sa){
+      html+=`<div class="semana-activa"><div class="dot"></div>
+        <div class="info">Semana activa: <strong>nº ${sa.num}</strong> · Del <strong>${sa.del}</strong> al <strong>${sa.al}</strong>
+        · Semanero: <strong>${nombreSocio(sa.socioId)}</strong></div>
+      </div>`;
+      const consumosSa=state.consumos.filter(c=>c.planSemanaNum===sa.num);
+      html+=`<div style="font-size:.82rem;color:var(--cream-dim);margin-bottom:10px;">${consumosSa.length} consumos registrados · Total: <strong style="color:var(--gold)">${consumosSa.reduce((a,c)=>a+calcTotal(c),0).toFixed(2)} €</strong></div>`;
+      html+=`<button class="btn btn-danger btn-sm" onclick="cerrarSemana()">Cerrar semana ${sa.num}</button>`;
+    } else {
+      html+=`<div class="alert">Ninguna semana activa. Selecciona una semana del calendario para abrirla.</div>`;
+    }
+    html+='</div>';
+
+    // Tabla del plan
+    html+=`<div class="card"><div class="card-title">Calendario de semaneros</div>
+      <div style="font-size:.75rem;color:var(--cream-dim);margin-bottom:12px;">Haz clic en una semana para abrirla (solo puede haber una activa a la vez).</div>`;
+
+    plan.semanas.forEach(s=>{
+      const consumos=state.consumos.filter(c=>c.planSemanaNum===s.num).length;
+      const esActiva=s.abierta&&!s.cerrada;
+      const esCerrada=s.cerrada;
+      const socio=state.socios.find(so=>so.id===s.socioId);
+      html+=`<div class="planner-week${esActiva?' activa':''}" style="${esCerrada?'opacity:.45':''}">
+        <div class="planner-num">${s.num}</div>
+        <div class="planner-dates">${s.del}<br>${s.al}</div>
+        <div class="planner-socio">${socio?socio.nombre:'?'}
+          ${esCerrada?'<span style="font-size:.65rem;color:var(--cream-dim);"> ✓ cerrada</span>':''}
+          ${esActiva?'<span style="font-size:.65rem;color:var(--gold);"> ▶ activa</span>':''}
+          ${consumos>0&&!esActiva&&!esCerrada?`<span style="font-size:.65rem;color:var(--cream-dim);"> (${consumos} cons.)</span>`:''}
+        </div>
+        ${!esActiva&&!esCerrada?`<button class="btn btn-outline btn-sm" onclick="abrirSemana(${s.num})" style="white-space:nowrap">▶ Abrir</button>`:''}
+        ${esActiva?`<button class="btn btn-sm" style="background:var(--green);color:#fff;" disabled>Activa</button>`:''}
+      </div>`;
+    });
+
+    html+=`</div>
+    <div class="card" style="border-color:rgba(139,32,32,.3)">
+      <div class="card-title">⚙️ Gestión del plan</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportarPlan()">⬇ Exportar plan CSV</button>
+        <button class="btn btn-danger btn-sm" onclick="borrarPlan()">Borrar plan y crear nuevo</button>
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML=html;
+}
+
+function generarPlan(){
+  const anio=parseInt(document.getElementById('planAnio').value);
+  const fecha=document.getElementById('planFechaInicio').value;
+  const idx=parseInt(document.getElementById('planPrimerSocio').value);
+  if(!fecha){showToast('Indica la fecha de inicio');return;}
+  openModal('Generar plan anual '+anio,
+    `Se generará el calendario de semaneros para el año ${anio} empezando por "${state.socios[idx].nombre}". ¿Continuar?`,
+    ()=>{
+      state.planAnual=generarPlanAnual(anio,idx,fecha);
+      saveState();showToast(`Plan ${anio} generado: ${state.planAnual.semanas.length} semanas`);
+      renderSemana();
+    });
+}
+
+function abrirSemana(num){
+  const sa=state.planAnual.semanas.find(s=>s.abierta&&!s.cerrada);
+  if(sa){showToast('Cierra la semana activa antes de abrir otra');return;}
+  const s=state.planAnual.semanas.find(s=>s.num===num);
+  openModal(`Abrir semana ${num}`,`Semanero: ${nombreSocio(s.socioId)}\nDel ${s.del} al ${s.al}`,()=>{
+    s.abierta=true;
+    saveState();showToast(`Semana ${num} abierta · Semanero: ${nombreSocio(s.socioId)}`);
+    renderSemana();
+  });
+}
+
+function cerrarSemana(){
+  const sa=state.planAnual.semanas.find(s=>s.abierta&&!s.cerrada);
+  if(!sa)return;
+  openModal(`Cerrar semana ${sa.num}`,'No se podrán añadir más consumos a esta semana.',()=>{
+    sa.cerrada=true;
+    saveState();showToast('Semana cerrada');
+    renderSemana();
+  });
+}
+
+function borrarPlan(){
+  openModal('⚠️ Borrar plan anual','Se borrará el plan de semaneros (los consumos registrados NO se perderán). ¿Continuar?',()=>{
+    state.planAnual=null;saveState();renderSemana();
+  });
+}
+
+function exportarPlan(){
+  if(!state.planAnual)return;
+  const rows=[['Semana','Del','Al','Socio Nº','Nombre socio','Estado']];
+  state.planAnual.semanas.forEach(s=>{
+    const socio=state.socios.find(so=>so.id===s.socioId);
+    const estado=s.cerrada?'Cerrada':s.abierta?'Activa':'Pendiente';
+    rows.push([s.num,s.del,s.al,s.socioId,socio?.nombre||'',estado]);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`irrintzi_plan${state.planAnual.anio}.csv`;
+  a.click();showToast('Plan exportado');
+}
+
+// ══════════════════════════════════════════════════════
+//  STOCK
+// ══════════════════════════════════════════════════════
+function renderStock(){
+  const sa=semanaActualPlan();
+  const consumosProd={};
+  if(sa){
+    state.consumos.filter(c=>c.planSemanaNum===sa.num).forEach(c=>{
+      (c.items||[]).forEach(i=>{consumosProd[i.id]=(consumosProd[i.id]||0)+i.qty;});
+    });
+  }
+  let html=`<div class="card"><div class="card-title">📦 Cuadrante de Stock</div>`;
+  if(!sa)html+='<div class="alert">No hay semana activa.</div>';
+  else html+=`<div class="alert ok">Semana <strong>${sa.num}</strong> · ${sa.del} → ${sa.al} · Semanero: <strong>${nombreSocio(sa.socioId)}</strong></div>`;
+
+  ['comestibles','postres','tabaco','varios','manteleria','bebidas'].forEach(cat=>{
+    html+=`<div class="section-label">${cap(cat)}</div>
+    <table class="hist-table"><thead><tr><th>Producto</th><th>Consumido sem.</th><th>Stock mín.</th><th>Estado</th></tr></thead><tbody>`;
+    state.productos[cat].forEach(p=>{
+      const cons=consumosProd[p.id]||0;
+      const min=STOCK_MIN[p.id];
+      const alerta=min!==undefined&&cons>=min;
+      html+=`<tr>
+        <td>${p.nombre}</td>
+        <td style="text-align:center;">${cons>0?`<strong style="color:var(--gold)">${cons}</strong>`:'—'}</td>
+        <td style="text-align:center;">${min!==undefined?min:'—'}</td>
+        <td>${alerta?'<span style="color:#e05050;font-size:.75rem;">⚠️ Reponer</span>':'<span style="color:var(--green);font-size:.75rem;">OK</span>'}</td>
+      </tr>`;
+    });
+    html+='</tbody></table>';
+  });
+  html+='</div>';
+  document.getElementById('panelStock').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════
+//  RESUMEN ECONÓMICO
+// ══════════════════════════════════════════════════════
+function renderResumenEcon(){
+  const plan=state.planAnual;
+  const el=document.getElementById('panelResumen');
+  if(!plan||!plan.semanas.length){el.innerHTML='<div class="alert">Sin plan anual generado.</div>';return;}
+
+  const sa=plan.semanas.find(s=>s.abierta)||plan.semanas.filter(s=>s.cerrada).slice(-1)[0]||plan.semanas[0];
+  renderResumenSemana(sa.num);
+}
+
+function renderResumenSemana(num){
+  const plan=state.planAnual;
+  const s=plan.semanas.find(x=>x.num===num);
+  const cs=state.consumos.filter(c=>c.planSemanaNum===num);
+  const tEfectivo=cs.filter(c=>c.pago==='efectivo').reduce((a,c)=>a+calcTotal(c),0);
+  const tTransf=cs.filter(c=>c.pago==='transferencia').reduce((a,c)=>a+calcTotal(c),0);
+  const tPropinas=cs.reduce((a,c)=>a+(c.propina||0),0);
+  const tTotal=cs.reduce((a,c)=>a+calcTotal(c),0);
+  const totCat={comestibles:0,postres:0,tabaco:0,varios:0,manteleria:0,bebidas:0,cocina:0};
+  cs.forEach(c=>{
+    (c.items||[]).forEach(i=>{
+      const cat=Object.entries(state.productos).find(([,prods])=>prods.find(p=>p.id===i.id))?.[0];
+      if(cat)totCat[cat]=(totCat[cat]||0)+i.precio*i.qty;
+    });
+    totCat.cocina+=(c.cocina||0)*COCINA_PRECIO;
+  });
+
+  // Suma por socio
+  const porSocio={};
+  cs.forEach(c=>{
+    if(!porSocio[c.socio_id])porSocio[c.socio_id]=[];
+    porSocio[c.socio_id].push(c);
+  });
+
+  const selector=`<div class="form-row"><label class="form-label">Ver semana</label>
+    <select class="form-select" onchange="renderResumenSemana(parseInt(this.value))">
+      ${plan.semanas.map(x=>`<option value="${x.num}" ${x.num===num?'selected':''}>${x.abierta&&!x.cerrada?'▶ ':''}Semana ${x.num} (${x.del})</option>`).join('')}
+    </select></div>`;
+
+  let html=`<div class="card">
+    <div class="card-title">💰 Resumen Económico · Semana ${num}</div>
+    ${selector}
+    <div style="font-size:.8rem;color:var(--cream-dim);margin-bottom:14px;">
+      ${s.del} → ${s.al} · Semanero: <strong style="color:var(--cream)">${nombreSocio(s.socioId)}</strong>
+      <span style="margin-left:8px;">${s.cerrada?'<span style="color:var(--green)">✓ Cerrada</span>':s.abierta?'<span style="color:var(--gold)">▶ Activa</span>':'Pendiente'}</span>
+    </div>
+    <div class="grid-stats">
+      <div class="stat-box"><div class="stat-label">Total hojas</div><div class="big-num">${tTotal.toFixed(2)}€</div></div>
+      <div class="stat-box"><div class="stat-label">Efectivo</div><div class="big-num">${tEfectivo.toFixed(2)}€</div></div>
+      <div class="stat-box"><div class="stat-label">Transfer.</div><div class="big-num">${tTransf.toFixed(2)}€</div></div>
+      <div class="stat-box"><div class="stat-label">Propinas</div><div class="big-num">${tPropinas.toFixed(2)}€</div></div>
+    </div>
+
+    <div class="section-label">Desglose por categoría</div>
+    <table class="hist-table"><tbody>
+      ${Object.entries({Comestibles:totCat.comestibles,Postres:totCat.postres,Tabaco:totCat.tabaco,Varios:totCat.varios,Mantelería:totCat.manteleria,Bebidas:totCat.bebidas,'Servicios cocina':totCat.cocina})
+        .map(([k,v])=>`<tr><td>${k}</td><td style="text-align:right;color:var(--gold);">${v.toFixed(2)} €</td></tr>`).join('')}
+    </tbody></table>
+
+    <div class="section-label">Suma de hojas por socio</div>
+    <table class="hist-table"><thead><tr><th>Socio</th><th>Visitas</th><th>Total</th><th>Efectivo</th><th>Transfer.</th></tr></thead><tbody>`;
+
+  state.socios.forEach(socio=>{
+    const scs=porSocio[socio.id]||[];if(!scs.length)return;
+    const t=scs.reduce((a,c)=>a+calcTotal(c),0);
+    const ef=scs.filter(c=>c.pago==='efectivo').reduce((a,c)=>a+calcTotal(c),0);
+    const tr=scs.filter(c=>c.pago==='transferencia').reduce((a,c)=>a+calcTotal(c),0);
+    html+=`<tr><td>${socio.nombre}</td><td style="text-align:center;">${scs.length}</td>
+      <td style="color:var(--gold);font-weight:600;">${t.toFixed(2)} €</td>
+      <td>${ef.toFixed(2)} €</td><td>${tr.toFixed(2)} €</td></tr>`;
+  });
+
+  html+=`</tbody></table>
+    <div style="margin-top:14px;">
+      <button class="btn btn-outline btn-sm" onclick="exportarResumen(${num})">⬇ Exportar CSV semana ${num}</button>
+    </div>
+  </div>`;
+
+  document.getElementById('panelResumen').innerHTML=html;
+}
+
+function exportarResumen(num){
+  const s=state.planAnual?.semanas.find(x=>x.num===num);
+  const cs=state.consumos.filter(c=>c.planSemanaNum===num);
+  const rows=[['Socio','Nº Socio','Fecha','Productos','Cocina','Propina','Total','Pago','Obs']];
+  cs.forEach(c=>{
+    const socio=state.socios.find(s=>s.id===c.socio_id);
+    rows.push([socio?.nombre||c.socio_id,c.socio_id,c.fecha,
+      (c.items||[]).map(i=>i.nombre+' (×'+i.qty+')').join(' | '),
+      c.cocina||0,c.propina||0,calcTotal(c).toFixed(2),c.pago,c.obs||'']);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`irrintzi_semana${num}.csv`;a.click();showToast('CSV exportado');
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN
+// ══════════════════════════════════════════════════════
+function renderAdmin(){
+  let html=`<div class="card"><div class="card-title">💶 Gestión de Precios</div>
+    <div class="alert">Actualización semestral. Los cambios entran en vigor inmediatamente.</div>`;
+  Object.entries(state.productos).forEach(([cat,prods])=>{
+    html+=`<div class="section-label">${cap(cat)}</div>`;
+    prods.forEach(p=>{
+      html+=`<div class="price-item">
+        <div class="price-name">${p.nombre}</div>
+        <input type="number" class="price-input" id="price_${p.id}" value="${p.precio.toFixed(2)}" step="0.05" min="0">
+        <span class="price-unit">€</span></div>`;
+    });
+  });
+  html+=`<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-gold" onclick="guardarPrecios()">✓ Guardar precios</button>
+    <button class="btn btn-outline btn-sm" onclick="exportarPrecios()">⬇ Exportar precios</button>
+  </div></div>`;
+
+  html+=`<div class="card"><div class="card-title">👥 Gestión de Socios</div>
+    <table class="hist-table"><thead><tr><th>Nº</th><th>Nombre</th><th>PIN</th><th></th></tr></thead><tbody>`;
+  state.socios.forEach(s=>{
+    html+=`<tr><td>${s.id}</td><td>${s.nombre}</td>
+      <td style="font-family:monospace;letter-spacing:.1em;">${s.pin}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="editarSocio('${s.id}')">Editar</button></td></tr>`;
+  });
+  html+=`</tbody></table>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="showModalNuevoSocio()">+ Añadir socio</button>
+      <button class="btn btn-outline btn-sm" onclick="reordenarSocios()">↕ Reordenar lista</button>
+    </div></div>`;
+
+  html+=`<div class="card"><div class="card-title">⚙️ Configuración</div>
+    <div class="form-row"><label class="form-label">Nuevo PIN de administrador</label>
+      <input type="password" class="form-input" id="inputAdminPinNuevo" placeholder="4 dígitos" maxlength="4"></div>
+    <button class="btn btn-outline btn-sm" onclick="cambiarPinAdmin()">Cambiar PIN admin</button>
+    <div style="margin-top:16px;border-top:1px solid var(--surface3);padding-top:16px;">
+      <button class="btn btn-danger btn-sm" onclick="resetData()">⚠️ Borrar todos los datos</button>
+    </div></div>`;
+
+  document.getElementById('panelAdmin').innerHTML=html;
+}
+
+function guardarPrecios(){
+  Object.values(state.productos).flat().forEach(p=>{
+    const el=document.getElementById('price_'+p.id);if(el)p.precio=parseFloat(el.value)||p.precio;
+  });
+  saveState();showToast('✓ Precios guardados');
+}
+function exportarPrecios(){
+  const rows=[['Categoría','Producto','Precio (€)']];
+  Object.entries(state.productos).forEach(([cat,prods])=>prods.forEach(p=>rows.push([cap(cat),p.nombre,p.precio.toFixed(2)])));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download='irrintzi_precios.csv';a.click();
+}
+function cambiarPinAdmin(){
+  const nuevo=document.getElementById('inputAdminPinNuevo').value.trim();
+  if(nuevo.length!==4||isNaN(nuevo)){showToast('El PIN debe ser 4 dígitos');return;}
+  state.adminPin=nuevo;saveState();showToast('PIN de admin actualizado');
+}
+function showModalNuevoSocio(){
+  document.getElementById('modalTitle').textContent='Añadir socio';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="form-row"><label class="form-label">Nº de socio</label>
+      <input type="text" class="form-input" id="mSocioId" placeholder="058"></div>
+    <div class="form-row"><label class="form-label">Nombre completo</label>
+      <input type="text" class="form-input" id="mSocioNombre" placeholder="Nombre Apellidos"></div>
+    <div class="form-row"><label class="form-label">PIN (4 dígitos)</label>
+      <input type="text" class="form-input" id="mSocioPin" placeholder="0058" maxlength="4"></div>`;
+  document.getElementById('modalConfirmBtn').onclick=()=>{
+    const id=document.getElementById('mSocioId').value.trim();
+    const nombre=document.getElementById('mSocioNombre').value.trim();
+    const pin=document.getElementById('mSocioPin').value.trim();
+    if(!id||!nombre||pin.length!==4){showToast('Rellena todos los campos');return;}
+    if(state.socios.find(s=>s.pin===pin)){showToast('PIN ya en uso');return;}
+    state.socios.push({id,nombre,pin});saveState();closeModal();renderAdmin();showToast('Socio añadido');
+  };
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function editarSocio(id){
+  const socio=state.socios.find(s=>s.id===id);if(!socio)return;
+  document.getElementById('modalTitle').textContent='Editar socio · '+socio.id;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="form-row"><label class="form-label">Nombre</label>
+      <input type="text" class="form-input" id="eSocioNombre" value="${socio.nombre}"></div>
+    <div class="form-row"><label class="form-label">PIN</label>
+      <input type="text" class="form-input" id="eSocioPin" value="${socio.pin}" maxlength="4"></div>`;
+  document.getElementById('modalConfirmBtn').onclick=()=>{
+    const nombre=document.getElementById('eSocioNombre').value.trim();
+    const pin=document.getElementById('eSocioPin').value.trim();
+    if(!nombre||pin.length!==4){showToast('Rellena todos los campos');return;}
+    socio.nombre=nombre;socio.pin=pin;saveState();closeModal();renderAdmin();showToast('Socio actualizado');
+  };
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function reordenarSocios(){
+  document.getElementById('modalTitle').textContent='Orden de los socios';
+  document.getElementById('modalBody').innerHTML=`<div style="font-size:.82rem;color:var(--cream-dim);margin-bottom:10px;">El orden de la lista determina la rotación de semaneros. Arrastra para reordenar (funcionalidad próximamente). Por ahora, edita el plan anual borrándolo y regenerándolo con el socio inicial correcto.</div>
+  <div style="font-size:.78rem;color:var(--cream-dim);">${state.socios.map((s,i)=>`<div style="padding:3px 0;">${i+1}. ${s.id} · ${s.nombre}</div>`).join('')}</div>`;
+  document.getElementById('modalConfirmBtn').textContent='Cerrar';
+  document.getElementById('modalConfirmBtn').onclick=closeModal;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function resetData(){
+  openModal('⚠️ Borrar todos los datos','Esta acción eliminará socios, plan anual y consumos. Es irreversible.',()=>{
+    localStorage.removeItem('irrintzi_v2');location.reload();
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILIDADES
+// ══════════════════════════════════════════════════════
+function nombreSocio(id){return state.socios.find(s=>s.id===id)?.nombre||id;}
+
+function openModal(title,body,onConfirm){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalBody').innerHTML=`<div style="white-space:pre-line">${body}</div>`;
+  document.getElementById('modalConfirmBtn').textContent='Confirmar';
+  document.getElementById('modalConfirmBtn').onclick=()=>{onConfirm();closeModal();};
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(r => console.log('SW registrado:', r.scope))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+</script>
+</body>
+</html>
